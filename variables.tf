@@ -653,6 +653,23 @@ variable "rate_based_statement_rules" {
       sampled_requests_enabled:
         Whether AWS WAF should store a sampling of the web requests that match the rules.
   DOC
+  validation {
+    condition = var.rate_based_statement_rules == null ? true : alltrue([
+      for rule in var.rate_based_statement_rules :
+      try(rule.statement.scope_down_statement, null) == null ? true : (
+        (try(rule.statement.scope_down_statement.byte_match_statement, null) != null ? 1 : 0) +
+        (try(rule.statement.scope_down_statement.or_statement, null) != null ? 1 : 0)
+      ) == 1
+    ])
+    error_message = "Each rate_based_statement_rules scope_down_statement must set exactly one of `byte_match_statement` or `or_statement`."
+  }
+  validation {
+    condition = var.rate_based_statement_rules == null ? true : alltrue([
+      for rule in var.rate_based_statement_rules :
+      try(rule.statement.scope_down_statement.or_statement, null) == null ? true : length(try(rule.statement.scope_down_statement.or_statement.byte_match_statements, [])) >= 2
+    ])
+    error_message = "When a rate_based_statement_rules scope_down_statement uses `or_statement`, it must contain at least two `byte_match_statements` (WAFv2 OrStatement requires two or more)."
+  }
 }
 
 
