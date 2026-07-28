@@ -251,6 +251,55 @@ module "waf" {
         sampled_requests_enabled   = false
         metric_name                = "rule-40-metric"
       }
+    },
+    {
+      name     = "rule-41"
+      action   = "block"
+      priority = 41
+
+      statement = {
+        limit                 = 100
+        aggregate_key_type    = "IP"
+        evaluation_window_sec = 300
+        scope_down_statement = {
+          or_statement = {
+            byte_match_statements = [
+              {
+                positional_constraint = "STARTS_WITH"
+                search_string         = "/api"
+                field_to_match = {
+                  uri_path = true
+                }
+                text_transformation = [
+                  {
+                    priority = 41
+                    type     = "NONE"
+                  }
+                ]
+              },
+              {
+                positional_constraint = "STARTS_WITH"
+                search_string         = "/admin"
+                field_to_match = {
+                  uri_path = true
+                }
+                text_transformation = [
+                  {
+                    priority = 42
+                    type     = "NONE"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+
+      visibility_config = {
+        cloudwatch_metrics_enabled = false
+        sampled_requests_enabled   = false
+        metric_name                = "rule-41-metric"
+      }
     }
   ]
 
